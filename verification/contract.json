@@ -1,0 +1,8 @@
+{
+  "scope": "有界 LFU 频率淘汰缓存，优先淘汰访问频次最低键，同频次按最早访问时间戳淘汰，容量耗尽绝不无界增长。",
+  "domain": "容量 1..3 与 3 键不同频次/时间戳状态共 36 组淘汰与写入验证。",
+  "mutant": [
+    "        if better_freq || (c.freq[i] == best_freq && c.ts[i] < best_ts) {",
+    "        if better_freq {"
+  ]
+}
