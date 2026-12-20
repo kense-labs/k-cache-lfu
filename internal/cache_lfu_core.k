@@ -1,4 +1,4 @@
-namespace core;
+namespace cache_lfu_core;
 
 import std;
 

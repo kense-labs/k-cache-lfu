@@ -1,7 +1,7 @@
 namespace cache_lfu;
 
 import std;
-import .internal.core;
+import .internal.cache_lfu_core;
 
 struct LfuCache {
     cap:  i64     = 4,
@@ -28,7 +28,7 @@ fn evict_rare(c: LfuCache&, key: i64, now: i64) -> EvictResult {
     if c.cap <= 0 || c.cap > 16 || key <= 0 || now < 0 {
         return EvictResult { ok: false, rc: 1, evicted_key: -1, len_after: c.len };
     }
-    let pos = core::find_key(c.keys[..], c.len, key);
+    let pos = cache_lfu_core::find_key(c.keys[..], c.len, key);
     if pos >= 0 {
         c.freq[pos] += 1;
         c.ts[pos] = now;
