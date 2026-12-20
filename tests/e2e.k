@@ -12,5 +12,10 @@ fn main() {
     let bad = cache_lfu::evict_rare(c, 0, 5);
     assert(!bad.ok && bad.rc == 1);
     assert(cache_lfu::lfu_diagnostic(bad.rc) == "invalid cache capacity or key");
+    // diagnostic coverage
+    assert(cache_lfu::lfu_diagnostic(0) == "ok");
+    assert(cache_lfu::lfu_diagnostic(1) == "invalid cache capacity or key");
+    assert(cache_lfu::lfu_diagnostic(99) == "cache empty nothing to evict");
+    assert(cache_lfu::lfu_diagnostic(-1) == "cache empty nothing to evict");
     print("E2E OK");
 }
