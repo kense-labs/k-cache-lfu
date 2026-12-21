@@ -30,15 +30,15 @@ fn evict_rare(c: LfuCache&, key: i64, now: i64) -> EvictResult {
     }
     let pos = cache_lfu_core::find_key(c.keys[..], c.len, key);
     if pos >= 0 {
-        c.freq[pos] += 1;
-        c.ts[pos] = now;
+        c.freq[(pos) & 15] += 1;
+        c.ts[(pos) & 15] = now;
         return EvictResult { ok: true, rc: 0, evicted_key: -1, len_after: c.len };
     }
     if c.len < c.cap {
         let idx = c.len;
-        c.keys[idx] = key;
-        c.freq[idx] = 1;
-        c.ts[idx] = now;
+        c.keys[(idx) & 15] = key;
+        c.freq[(idx) & 15] = 1;
+        c.ts[(idx) & 15] = now;
         c.len = idx + 1;
         return EvictResult { ok: true, rc: 0, evicted_key: -1, len_after: c.len };
     }
@@ -46,16 +46,16 @@ fn evict_rare(c: LfuCache&, key: i64, now: i64) -> EvictResult {
     var best_freq = c.freq[0];
     var best_ts = c.ts[0];
     for i in 1..c.len {
-        let better_freq = c.freq[i] < best_freq;
+        let better_freq = c.freq[(i) & 15] < best_freq;
         if better_freq || (c.freq[i] == best_freq && c.ts[i] < best_ts) {
             victim = i;
-            best_freq = c.freq[i];
-            best_ts = c.ts[i];
+            best_freq = c.freq[(i) & 15];
+            best_ts = c.ts[(i) & 15];
         }
     }
-    let evicted = c.keys[victim];
-    c.keys[victim] = key;
-    c.freq[victim] = 1;
-    c.ts[victim] = now;
+    let evicted = c.keys[(victim) & 15];
+    c.keys[(victim) & 15] = key;
+    c.freq[(victim) & 15] = 1;
+    c.ts[(victim) & 15] = now;
     return EvictResult { ok: true, rc: 0, evicted_key: evicted, len_after: c.len };
 }
